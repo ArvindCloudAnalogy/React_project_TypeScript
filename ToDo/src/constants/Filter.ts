@@ -1,5 +1,5 @@
 export const FILTERS = {
-  ALL: "all",
-  ACTIVE: "active",
-  COMPLETED: "completed",
+  ALL: "ALL",
+  ACTIVE: "ACTIVE",
+  COMPLETED: "COMPLETED",
 } as const;

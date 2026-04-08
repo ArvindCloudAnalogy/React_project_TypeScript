@@ -1,61 +1,95 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { FILTERS } from "../constants/Filter";
 import { filterTodos } from "../utils/Helpers";
 import type { Todo, Filter } from "../types";
+import {
+  fetchTodos,
+  createTodo,
+  updateTodo,
+  removeTodo,
+  completeTodo,
+  pendingTodo,
+} from "../api/todoApi";
 
 interface UseTodosReturn {
   todos: Todo[];
   filter: Filter;
+  loading: boolean;
+  error: string | null;
   setFilter: (filter: Filter) => void;
-  addTodo: (text: string) => void;
-  toggleTodo: (id: number) => void;
-  deleteTodo: (id: number) => void;
-  editTodo: (id: number, newText: string) => void;
+  addTodo: (text: string) => Promise<void>;
+  toggleTodo: (id: string) => Promise<void>;
+  deleteTodo: (id: string) => Promise<void>;
+  editTodo: (id: string, newText: string) => Promise<void>;
   filteredTodos: Todo[];
 }
 
 export default function useTodos(): UseTodosReturn {
-  const [todos, setTodos] = useState<Todo[]>(() => {
-    const saved = localStorage.getItem("todos");
-    return saved ? (JSON.parse(saved) as Todo[]) : [];
-  });
-
+  const [todos, setTodos] = useState<Todo[]>([]);
   const [filter, setFilter] = useState<Filter>(FILTERS.ALL);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Load todos from backend on mount and filter change
+  const loadTodos = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await fetchTodos(filter);
+      setTodos(data);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to fetch todos");
+    } finally {
+      setLoading(false);
+    }
+  }, [filter]);
 
   useEffect(() => {
-    localStorage.setItem("todos", JSON.stringify(todos));
-  }, [todos]);
+    loadTodos();
+  }, [loadTodos]);
 
-  const addTodo = (text: string) => {
-    setTodos((currentTodos) => [
-      ...currentTodos,
-      { id: Date.now(), text: text.trim(), completed: false }
-    ]);
+  const addTodo = async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    try {
+      const newTodo = await createTodo(trimmed);
+      setTodos((prev) => [newTodo, ...prev]);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to add todo");
+    }
   };
 
-  const toggleTodo = (id: number) => {
-    setTodos(
-      todos.map((todo) =>
-        todo.id === id
-          ? { ...todo, completed: !todo.completed }
-          : todo
-      )
-    );
+  const toggleTodo = async (id: string) => {
+    const todo = todos.find((t) => t._id === id);
+    if (!todo) return;
+    try {
+      const updated = todo.completed
+        ? await pendingTodo(id)
+        : await completeTodo(id);
+      setTodos((prev) => prev.map((t) => (t._id === id ? updated : t)));
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to toggle todo");
+    }
   };
 
-  const deleteTodo = (id: number) => {
-    setTodos(todos.filter((todo) => todo.id !== id));
+  const deleteTodo = async (id: string) => {
+    try {
+      await removeTodo(id);
+      setTodos((prev) => prev.filter((t) => t._id !== id));
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to delete todo");
+    }
   };
 
-  const editTodo = (id: number, newText: string) => {
-    const trimmedText = newText.trim();
-    if (!trimmedText) return;
-
-    setTodos(
-      todos.map((todo) =>
-        todo.id === id ? { ...todo, text: trimmedText } : todo
-      )
-    );
+  const editTodo = async (id: string, newText: string) => {
+    const trimmed = newText.trim();
+    if (!trimmed) return;
+    try {
+      const updated = await updateTodo(id, trimmed);
+      setTodos((prev) => prev.map((t) => (t._id === id ? updated : t)));
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to edit todo");
+    }
   };
 
   const filteredTodos = useMemo(() => {
@@ -65,6 +99,8 @@ export default function useTodos(): UseTodosReturn {
   return {
     todos,
     filter,
+    loading,
+    error,
     setFilter,
     addTodo,
     toggleTodo,
