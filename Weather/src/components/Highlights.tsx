@@ -17,6 +17,8 @@ interface Item {
   label: string;
   value: string;
 }
++
+
 
 const Highlights = ({ data }: HighlightsProps) => {
   if (!data) return null;
