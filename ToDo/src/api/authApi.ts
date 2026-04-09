@@ -30,4 +30,5 @@ export const logoutUser = async (): Promise<void> => {
 export const getMe = async (): Promise<AuthUser> => {
   const { data } = await api.get("/auth/me");
   return data.user;
+  
 };

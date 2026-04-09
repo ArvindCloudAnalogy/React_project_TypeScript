@@ -25,7 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     const u = await loginUser(email, password);
-    setUser(u);
+    setUser(u);9
   };
 
   const register = async (name: string, email: string, password: string) => {
