@@ -1,0 +1,108 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-brand-night: #07110f;
+  --color-brand-dark: #0e1c18;
+  --color-brand-card: #14322a;
+  --color-brand-border: #2f6557;
+  --color-brand-faded: #95b3aa;
+  --color-brand-light: #ebfff8;
+  --color-brand-mint: #79f2c5;
+}
+
+:root {
+  font-family: "Outfit", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background-color: #07110f;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.bg-brand-gradient {
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(58, 165, 122, 0.35), transparent 40%),
+    radial-gradient(circle at 85% 15%, rgba(20, 125, 175, 0.25), transparent 40%),
+    linear-gradient(145deg, #07110f 0%, #0a1815 55%, #07110f 100%);
+}
+
+.glass-card {
+  border: 1px solid color-mix(in srgb, var(--color-brand-border) 70%, transparent);
+  border-radius: 1.2rem;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-brand-card) 86%, transparent),
+    color-mix(in srgb, var(--color-brand-dark) 88%, transparent)
+  );
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+}
+
+.btn-primary {
+  border: 1px solid #58c89e;
+  border-radius: 0.9rem;
+  padding: 0.62rem 1rem;
+  color: #04100d;
+  font-weight: 700;
+  background: linear-gradient(120deg, #79f2c5, #58c89e);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.btn-secondary {
+  border: 1px solid var(--color-brand-border);
+  border-radius: 0.9rem;
+  padding: 0.62rem 1rem;
+  color: var(--color-brand-light);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--color-brand-dark) 88%, transparent);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.input {
+  width: 100%;
+  border: 1px solid var(--color-brand-border);
+  border-radius: 0.9rem;
+  padding: 0.68rem 0.8rem;
+  color: var(--color-brand-light);
+  background: color-mix(in srgb, var(--color-brand-dark) 85%, transparent);
+}
+
+.input::placeholder {
+  color: var(--color-brand-faded);
+}
+
+.input:focus {
+  outline: 2px solid color-mix(in srgb, var(--color-brand-mint) 45%, transparent);
+  outline-offset: 1px;
+}
+
+.track-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--color-brand-border);
+  border-radius: 1rem;
+  padding: 0.8rem;
+  background: color-mix(in srgb, var(--color-brand-dark) 80%, transparent);
+}
