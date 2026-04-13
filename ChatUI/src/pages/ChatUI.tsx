@@ -22,7 +22,7 @@ const ChatUI: React.FC = () => {
 
       
         <div className="bg-gradient-to-r from-orange-100 to-green-200 text-black p-4 rounded-t-2xl">
-          <h2 className="text-lg font-semibold">🇮🇳 Indian Chat</h2>
+          <h2 className="text-lg font-semibold"> Indian Chat</h2>
           <p className="text-sm opacity-90">Online</p>
         </div>
 
